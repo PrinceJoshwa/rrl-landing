@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { canonicalUrl } from "@/lib/seo"
 
 const WORDPRESS_API = "https://blog.rrlbuildersanddevelopers.com/wp-json/wp/v2/posts"
+const BUILD_FETCH_HEADERS = { "x-rrl-static-build": Date.now().toString() }
 
 export const dynamic = "force-static"
 
@@ -45,7 +46,7 @@ async function getPublishedPosts() {
   do {
     const response = await fetch(
       `${WORDPRESS_API}?per_page=100&page=${page}&_fields=slug,modified_gmt`,
-      { cache: "force-cache" },
+      { cache: "force-cache", headers: BUILD_FETCH_HEADERS },
     )
     if (!response.ok) {
       throw new Error(`Could not fetch WordPress posts for the sitemap (HTTP ${response.status}).`)

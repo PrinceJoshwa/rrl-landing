@@ -329,15 +329,27 @@ export function Header() {
             {navigation.map((item) => (
               <div key={item.name} className="relative">
                 <div className="flex items-center">
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "text-gray-300 hover:text-gold-400 font-medium transition-colors py-2 whitespace-nowrap lg:text-sm xl:text-base",
-                      pathname === item.href && "text-gold-400"
-                    )}
-                  >
-                    {item.name}
-                  </Link>
+                  {item.href === "/blogs" ? (
+                    <a
+                      href="/blogs/"
+                      className={cn(
+                        "text-gray-300 hover:text-gold-400 font-medium transition-colors py-2 whitespace-nowrap lg:text-sm xl:text-base",
+                        pathname.startsWith("/blogs") && "text-gold-400"
+                      )}
+                    >
+                      {item.name}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "text-gray-300 hover:text-gold-400 font-medium transition-colors py-2 whitespace-nowrap lg:text-sm xl:text-base",
+                        pathname === item.href && "text-gold-400"
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  )}
                   {item.submenu && (
                     <button
                       onClick={() => setOpenDropdown(openDropdown === item.name ? null : item.name)}
@@ -436,6 +448,18 @@ export function Header() {
                       </div>
                     )}
                   </div>
+                ) : item.href === "/blogs" ? (
+                  <a
+                    key={item.name}
+                    href="/blogs/"
+                    className={cn(
+                      "py-2 text-gray-300 hover:text-gold-400 font-medium",
+                      pathname.startsWith("/blogs") && "text-gold-400"
+                    )}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {item.name}
+                  </a>
                 ) : (
                   <Link
                     key={item.name}

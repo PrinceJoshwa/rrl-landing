@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import type { BlogSummary } from "@/lib/wordpress"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, BookOpen, Building2, CalendarDays, ChevronRight, MapPin, Newspaper } from "lucide-react"
+import { ArrowRight, BookOpen, Building2, CalendarDays, ChevronRight, MapPin } from "lucide-react"
 
-const WORDPRESS_API = "https://blog.rrlbuildersanddevelopers.com/wp-json/wp/v2/posts"
 const POSTS_PER_PAGE = 9
 
 const projects = [
@@ -67,72 +67,12 @@ const projects = [
   },
 ]
 
-type WordPressPost = {
-  id: number
-  date: string
-  slug: string
-  title: { rendered: string }
-  excerpt: { rendered: string }
-  _embedded?: {
-    [key: string]: Array<{ source_url?: string; alt_text?: string; media_details?: { sizes?: { medium_large?: { source_url?: string }; large?: { source_url?: string } } } }>
-  }
-}
-
-function plainText(html: string) {
-  if (typeof window === "undefined") return html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim()
-  const element = document.createElement("div")
-  element.innerHTML = html
-  return element.textContent?.replace(/\s+/g, " ").trim() ?? ""
-}
-
 function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date))
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(date))
 }
 
-function getCoverImage(post: WordPressPost) {
-  const media = post._embedded?.["wp:featuredmedia"]?.[0]
-  return media?.media_details?.sizes?.medium_large?.source_url ?? media?.media_details?.sizes?.large?.source_url ?? media?.source_url
-}
-
-export default function BlogListing() {
-  const [posts, setPosts] = useState<WordPressPost[]>([])
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasError, setHasError] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    fetch(`${WORDPRESS_API}?_embed=1&per_page=${POSTS_PER_PAGE}&page=1`, { headers: { Accept: "application/json" } })
-      .then((response) => {
-        if (!response.ok) throw new Error("WordPress posts could not be loaded")
-        const pages = Number(response.headers.get("X-WP-TotalPages") ?? "1")
-        setTotalPages(Number.isFinite(pages) ? pages : 1)
-        return response.json() as Promise<WordPressPost[]>
-      })
-      .then((data) => { if (active) setPosts(data) })
-      .catch(() => { if (active) setHasError(true) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [])
-
-  async function loadMore() {
-    if (loadingMore || page >= totalPages) return
-    const nextPage = page + 1
-    setLoadingMore(true)
-    try {
-      const response = await fetch(`${WORDPRESS_API}?_embed=1&per_page=${POSTS_PER_PAGE}&page=${nextPage}`, { headers: { Accept: "application/json" } })
-      if (!response.ok) throw new Error("More posts could not be loaded")
-      const nextPosts = await response.json() as WordPressPost[]
-      setPosts((current) => [...current, ...nextPosts])
-      setPage(nextPage)
-    } catch {
-      setHasError(true)
-    } finally {
-      setLoadingMore(false)
-    }
-  }
+export default function BlogListing({ posts }: { posts: BlogSummary[] }) {
+  const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE)
 
   return (
     <main className="min-h-screen bg-black text-white">
@@ -157,35 +97,18 @@ export default function BlogListing() {
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-500">Latest articles</p>
             <h2 className="font-playfair text-2xl font-semibold sm:text-3xl">Ideas, guides &amp; insights</h2>
           </div>
-          {!loading && !hasError && posts.length > 0 && <span className="text-sm text-gray-500">{posts.length} articles</span>}
+          {posts.length > 0 && <span className="text-sm text-gray-500">{posts.length} articles</span>}
         </div>
 
-        {loading && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading blog posts">
-            {Array.from({ length: 6 }).map((_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"><div className="aspect-[16/10] bg-white/[0.06]" /><div className="space-y-3 p-6"><div className="h-3 w-1/3 rounded bg-white/[0.08]" /><div className="h-5 w-full rounded bg-white/[0.08]" /><div className="h-4 w-4/5 rounded bg-white/[0.06]" /></div></div>)}
-          </div>
-        )}
-
-        {!loading && hasError && (
-          <div className="rounded-2xl border border-gold-900/70 bg-white/[0.03] px-6 py-12 text-center">
-            <Newspaper className="mx-auto h-9 w-9 text-gold-400" />
-            <h3 className="mt-4 font-playfair text-2xl font-semibold">The articles are on the WordPress blog</h3>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-400">We couldn’t load the latest posts just now. Visit the RRL blog to read all published articles.</p>
-            <p className="mt-6 text-sm text-gray-500">Please try again in a moment.</p>
-          </div>
-        )}
-
-        {!loading && !hasError && posts.length === 0 && (
+        {posts.length === 0 && (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-12 text-center text-gray-400">There are no published articles yet.</div>
         )}
 
-        {!loading && !hasError && posts.length > 0 && (
+        {posts.length > 0 && (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => {
-                const cover = getCoverImage(post)
-                const title = plainText(post.title.rendered)
-                const excerpt = plainText(post.excerpt.rendered)
+              {posts.slice(0, visibleCount).map((post) => {
+                const { cover, title, excerpt } = post
                 return (
                   <article key={post.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101010] transition-all duration-300 hover:-translate-y-1 hover:border-gold-800/80 hover:shadow-[0_16px_50px_rgba(217,164,6,0.08)]">
                     <Link href={`/blogs/${post.slug}/`} className="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-gold-950/60 to-gray-900" aria-label={`Read ${title}`}>
@@ -204,10 +127,10 @@ export default function BlogListing() {
               })}
             </div>
 
-            {page < totalPages && (
+            {visibleCount < posts.length && (
               <div className="mt-12 text-center">
-                <button type="button" onClick={loadMore} disabled={loadingMore} className="inline-flex items-center gap-2 rounded-full border border-gold-700 px-6 py-3 font-semibold text-gold-300 transition-colors hover:bg-gold-500 hover:text-black disabled:cursor-wait disabled:opacity-60">
-                  {loadingMore ? "Loading articles…" : "Load more articles"}<ArrowRight className="h-4 w-4" />
+                <button type="button" onClick={() => setVisibleCount((count) => count + POSTS_PER_PAGE)} className="inline-flex items-center gap-2 rounded-full border border-gold-700 px-6 py-3 font-semibold text-gold-300 transition-colors hover:bg-gold-500 hover:text-black">
+                  Load more articles <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             )}

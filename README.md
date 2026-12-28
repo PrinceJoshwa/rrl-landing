@@ -23,6 +23,13 @@ The `/blogs` page loads published posts from the public WordPress REST API at
 header and footer points to `/blogs`; article cards open each post on the WordPress subdomain.
 The listing fetches posts in the browser so it remains compatible with the static site export.
 
+For Hostinger deployment, upload the **contents** of `out/` into `public_html/` and include
+the hidden `out/.htaccess` file. It directs `/blogs/<slug>/` requests to their generated
+article HTML, keeps trailing slashes, and prevents missing blog slugs from falling back to
+the home page. It also preserves Next.js `.txt` route payloads used during client navigation.
+Article pages and metadata are captured during each build; the article page
+also refreshes its visible WordPress content and browser metadata after loading.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

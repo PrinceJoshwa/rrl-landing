@@ -212,7 +212,11 @@ export function Footer() {
             <ul className="space-y-3">
               {exploreLinks.map((link) => (
                 <li key={link.name}>
-                  <Link href={link.href} className="text-gray-400 hover:text-gold-400 text-sm">{link.name}</Link>
+                  {link.href === "/blogs" ? (
+                    <a href="/blogs/" className="text-gray-400 hover:text-gold-400 text-sm">{link.name}</a>
+                  ) : (
+                    <Link href={link.href} className="text-gray-400 hover:text-gold-400 text-sm">{link.name}</Link>
+                  )}
                  </li>
               ))}
             </ul>

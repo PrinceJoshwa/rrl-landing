@@ -1,0 +1,18 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Next.js App Router requests these files during client-side navigation.
+  # Keep them as files; redirecting them as routes sends the browser to
+  # /blogs/index.txt/ and breaks the Blogs button.
+  RewriteRule ^blogs/.*\.txt$ - [END]
+
+  # Preserve the trailing-slash URL structure used by Next.js static export.
+  RewriteRule ^blogs$ /blogs/ [R=301,L]
+  RewriteRule ^blogs/([^/]+)$ /blogs/$1/ [R=301,L]
+
+  # Serve the generated article file directly. Missing slugs remain 404s and
+  # cannot fall through to the site's home page.
+  RewriteRule ^blogs/([^/]+)/$ blogs/$1/index.html [END]
+</IfModule>
