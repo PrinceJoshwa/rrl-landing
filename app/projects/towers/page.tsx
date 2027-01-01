@@ -10,7 +10,7 @@ import { canonicalUrl } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "RRL Towers | Commercial Space in Sarjapur",
-  description: "Explore commercial spaces at RRL Towers in Sarjapur, Bengaluru.",
+  description: "Explore RRL Towers premium commercial spaces in Sarjapur, Bengaluru by RRL Builders and Developers. Check project details, price and location today.",
   alternates: { canonical: canonicalUrl("/projects/towers") },
 }
 
