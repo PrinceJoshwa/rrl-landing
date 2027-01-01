@@ -4,7 +4,7 @@ import { canonicalUrl } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Partners | RRL Builders and Developers",
-  description: "Explore RRL Builders and Developers' trusted project and business partners.",
+  description: "Explore trusted project and business partners of RRL Builders and Developers, working together to deliver quality residential projects in Bengaluru.",
   alternates: { canonical: canonicalUrl("/partners") },
 }
 
