@@ -8,7 +8,7 @@ import { canonicalUrl } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | RRL Builders and Developers",
-  description: "Answers to common questions about RRL Builders, our projects, and the home buying process.",
+  description: "Get answers to common questions about RRL Builders and Developers, our residential projects, pricing, booking process and complete home buying support.",
   alternates: { canonical: canonicalUrl("/faq") },
 }
 
