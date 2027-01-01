@@ -5,7 +5,7 @@ import { canonicalUrl } from "@/lib/seo"
 export const metadata: Metadata = {
   title: "RRL Palacio | Ready to Move 2 & 3 BHK Flats in Medahalli, Bangalore",
   description:
-    "RRL Palacio – Luxury 2 & 3 BHK fully furnished apartments in Medahalli, Bangalore. 103 units, 1.5 Acres. RERA approved. Ready to move. Enquire now for best price.",
+    "Explore RRL Palacio luxury 2 & 3 BHK ready to move flats in Medahalli, Bangalore. 103 RERA approved units across 1.5 acres. Enquire for best price today.",
   alternates: { canonical: canonicalUrl("/projects/palacio") },
   keywords: [
     "RRL Palacio",
